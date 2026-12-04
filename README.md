@@ -11,7 +11,11 @@ git clone https://github.com/yusufbrima/tbmxaieval.git
 cd tbmxaieval
 ```
 
-Set up CPU inference on Linux from the project directory. [uv](https://docs.astral.sh/uv/getting-started/installation/) installs Python 3.12 and creates an isolated environment.
+Choose one of the following options for CPU inference on Linux. For macOS, CUDA, and offline setup, see the [installation guide](docs/installation.md).
+
+### uv
+
+Use uv to install Python 3.12, create the environment, and install the dependencies.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
@@ -25,7 +29,41 @@ uv pip install --python .venv/bin/python --torch-backend cpu -r requirements.txt
 source .venv/bin/activate
 ```
 
-For macOS, CUDA, or offline setup, see the [installation guide](docs/installation.md).
+Continue to [Model weights](#model-weights).
+
+### venv
+
+With Python 3.12 and its `venv` module available, create and activate a virtual environment.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Continue to [Install dependencies](#install-dependencies).
+
+### Conda
+
+With Conda installed and initialized for your shell, create and activate an environment. See the [Conda installation guide](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) for setup.
+
+```bash
+conda create --name tbmxaieval --override-channels -c conda-forge python=3.12 pip
+conda activate tbmxaieval
+```
+
+Continue to [Install dependencies](#install-dependencies).
+
+### Install dependencies
+
+Run these commands in the activated venv or Conda environment.
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cpu \
+  'torch==2.14.1+cpu' 'torchvision==0.29.1+cpu'
+python -m pip install -r requirements.txt
+```
+
+Continue to [Model weights](#model-weights).
 
 ## Model weights
 
