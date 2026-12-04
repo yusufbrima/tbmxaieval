@@ -27,18 +27,27 @@ python -m pip install -r requirements.txt
 
 ## macOS (Apple Silicon)
 
-Use macOS 14 or newer and native ARM64 Python 3.12. In the first command below, look for `arm64` and macOS version 14 or later. If Python reports `x86_64` on an Apple Silicon Mac, open a native terminal and use an ARM64 Python installation to create the new environment. The [pinned PyTorch wheel](https://pypi.org/project/torch/2.14.1/#files) is available for macOS ARM64. For an Intel Mac, run the pinned environment on a Linux host.
+The [pinned PyTorch wheels](https://pypi.org/project/torch/2.14.1/#files) require macOS 14 or newer and native ARM64 Python 3.12. To check the interpreter used by pip, run:
 
 ```bash
-python3.12 -c 'import platform; print(platform.machine(), platform.mac_ver()[0])'
-python3.12 -m venv .venv-macos
-source .venv-macos/bin/activate
-python -m pip install --upgrade pip
-python -m pip install --index-url https://pypi.org/simple -r requirements.txt
-python smoke_test.py
+python -c 'import platform, sys; print(platform.machine(), platform.mac_ver()[0], sys.version.split()[0], sys.executable)'
 ```
 
-These commands run inference on the Mac's CPU.
+If pip only lists PyTorch 2.2.x and the check prints `x86_64`, pip is using Intel Python. On Apple Silicon, use a native ARM64 interpreter to create a fresh environment. For example, with [native Homebrew](https://docs.brew.sh/Installation.html) installed at its default Apple Silicon prefix:
+
+```bash
+arch -arm64 /opt/homebrew/bin/brew install python@3.12
+
+mac_python=/opt/homebrew/bin/python3.12
+mac_venv="$HOME/.venvs/tbmxaieval-arm64"
+arch -arm64 "$mac_python" -c 'import platform, sys; assert platform.machine() == "arm64" and sys.version_info[:2] == (3, 12) and int(platform.mac_ver()[0].split(".")[0]) >= 14, "Requires ARM64 Python 3.12 on macOS 14 or newer"' && \
+  arch -arm64 "$mac_python" -m venv "$mac_venv" && \
+  arch -arm64 "$mac_venv/bin/python" -m pip --isolated install --upgrade pip && \
+  arch -arm64 "$mac_venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple -r requirements.txt && \
+  arch -arm64 "$mac_venv/bin/python" smoke_test.py
+```
+
+A different native ARM64 Python 3.12 distribution can be used by setting `mac_python` to its executable. These commands run inference on the Mac's CPU. For Intel Macs or older macOS, use the [Linux environment](#linux-cpu).
 
 ## NVIDIA GPU (CUDA 12.6)
 
