@@ -4,75 +4,15 @@ Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and Con
 
 ## Model weights
 
-Contact the repository maintainer to request the model weights and checksum. After you receive `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256`, place both files in the project directory.
-
-Verify the archive and extract the two checkpoints. On macOS, use `shasum -a 256 -c tbmxaieval-weights-v1.0.0.tar.sha256` for the verification step.
-
-```bash
-sha256sum -c tbmxaieval-weights-v1.0.0.tar.sha256
-tar -xf tbmxaieval-weights-v1.0.0.tar \
-  models/rad-dino.safetensors models/convnext-t.safetensors
-```
-
-The loader verifies both checkpoints against [the model manifest](models/manifest.json) at startup.
+Contact the repository maintainer to request the model weights and checksum. Follow the [checkpoint setup instructions](docs/installation.md#model-weights) to verify and extract the files.
 
 ## Installation
 
-Use Python 3.12.
-
-### Linux CPU
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 torchvision==0.29.1
-python -m pip install -r requirements.txt
-```
-
-### macOS (Apple Silicon)
-
-Use macOS 14 or newer and native ARM64 Python 3.12. In the first command below, look for `arm64` and macOS version 14 or later. If Python reports `x86_64` on an Apple Silicon Mac, open a native terminal and use an ARM64 Python installation to create the new environment. The [pinned PyTorch wheel](https://pypi.org/project/torch/2.14.1/#files) is available for macOS ARM64. For an Intel Mac, run the pinned environment on a Linux host.
-
-```bash
-python3.12 -c 'import platform; print(platform.machine(), platform.mac_ver()[0])'
-python3.12 -m venv .venv-macos
-source .venv-macos/bin/activate
-python -m pip install --upgrade pip
-python -m pip install --index-url https://pypi.org/simple -r requirements.txt
-python smoke_test.py
-```
-
-These commands run inference on the Mac's CPU.
-
-### NVIDIA GPU (CUDA 12.6)
-
-Use an NVIDIA GPU and a [driver compatible with CUDA 12.6](https://docs.nvidia.com/cuda/archive/12.6.0/cuda-toolkit-release-notes/index.html#cuda-driver). Run `nvidia-smi` to check that the host can see the GPU.
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --index-url https://download.pytorch.org/whl/cu126 \
-  'torch==2.14.1+cu126' 'torchvision==0.29.1+cu126'
-python -m pip install -r requirements.txt
-python -c 'import torch; print(torch.version.cuda, torch.cuda.get_device_name(0))'
-```
-
-Select the GPU before the subcommand:
-
-```bash
-python app.py --device cuda:0 serve
-python app.py --device cuda:0 batch --manifest images.csv --output predictions.csv
-```
-
-### Offline installation
-
-For offline installation, provide a wheelhouse built for the target system and run `python -m pip install --no-index --find-links /path/to/wheelhouse -r requirements.txt`.
+Use Python 3.12 and follow the [installation guide](docs/installation.md) for your platform.
 
 ## Usage
 
 Input is one frontal chest radiograph per file. Supported formats are PNG, JPEG, TIFF, and single-frame monochrome DICOM. Compressed DICOM requires a decoder for the file's transfer syntax. Images are limited to 64 MiB and 25 million pixels.
-
-Commands use CPU by default. With a compatible CUDA installation, select a GPU by passing `--device cuda:0` before the subcommand.
 
 ### Batch inference
 
@@ -125,12 +65,12 @@ predictions = evaluator.predict(file_image(Path("cxr/001.dcm")), model="all")
 
 ## Models and outputs
 
-| Model ID | Pretraining | Fine-tuning | TB threshold |
-| --- | --- | --- | --- |
-| `rad-dino` | Microsoft RAD-DINO ViT-B/14 | Shenzhen, encoder learning rate 10⁻⁵ | 0.7859664559364319 |
-| `convnext-t` | Supervised MIMIC-CXR pretraining | Shenzhen | 0.2747403681278229 |
+| Model ID | Model |
+| --- | --- |
+| `rad-dino` | Fine-tuned RAD-DINO ViT-B/14 |
+| `convnext-t` | Fine-tuned ConvNeXt-T with MIMIC-CXR pretraining |
 
-Both checkpoints use training seed 1 and the same patient-level split. Each frozen threshold is the highest score reaching 90% sensitivity on the Shenzhen validation set. See [the model manifest](models/manifest.json) for provenance and checksums.
+Each model uses a frozen validation threshold. See [the model manifest](models/manifest.json) for exact thresholds, checkpoint provenance, and checksums.
 
 | Field | Description |
 | --- | --- |
