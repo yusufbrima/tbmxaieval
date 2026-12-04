@@ -6,7 +6,7 @@ Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and Con
 
 Use Python 3.12. Obtain both checkpoints from the evaluation bundle and place them in `models/` as `rad-dino.safetensors` and `convnext-t.safetensors`. The loader verifies both files against [the model manifest](models/manifest.json).
 
-For a CPU installation:
+### CPU
 
 ```bash
 python3.12 -m venv .venv
@@ -14,6 +14,28 @@ source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 torchvision==0.29.1
 python -m pip install -r requirements.txt
 ```
+
+### NVIDIA GPU (CUDA 12.6)
+
+Use an NVIDIA GPU and a [driver compatible with CUDA 12.6](https://docs.nvidia.com/cuda/archive/12.6.0/cuda-toolkit-release-notes/index.html#cuda-driver). Run `nvidia-smi` to check that the host can see the GPU.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cu126 \
+  'torch==2.14.1+cu126' 'torchvision==0.29.1+cu126'
+python -m pip install -r requirements.txt
+python -c 'import torch; print(torch.version.cuda, torch.cuda.get_device_name(0))'
+```
+
+Select the GPU before the subcommand:
+
+```bash
+python app.py --device cuda:0 serve
+python app.py --device cuda:0 batch --manifest images.csv --output predictions.csv
+```
+
+### Offline installation
 
 For offline installation, provide a wheelhouse built for the target system and run `python -m pip install --no-index --find-links /path/to/wheelhouse -r requirements.txt`.
 
