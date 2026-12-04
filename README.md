@@ -2,9 +2,23 @@
 
 Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and ConvNeXt-T. The project provides a CSV batch runner, an HTTP API, and a Python API for local research evaluation.
 
+## Model weights
+
+Download `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256` from the [private model weights release](https://github.com/yusufbrima/tbmxaieval-weights/releases/tag/v1.0.0) into the project directory. The release requires read access to `yusufbrima/tbmxaieval-weights`.
+
+Verify the archive and extract the two checkpoints:
+
+```bash
+sha256sum -c tbmxaieval-weights-v1.0.0.tar.sha256
+tar -xf tbmxaieval-weights-v1.0.0.tar \
+  models/rad-dino.safetensors models/convnext-t.safetensors
+```
+
+The loader verifies both checkpoints against [the model manifest](models/manifest.json) at startup.
+
 ## Installation
 
-Use Python 3.12. Obtain both checkpoints from the evaluation bundle and place them in `models/` as `rad-dino.safetensors` and `convnext-t.safetensors`. The loader verifies both files against [the model manifest](models/manifest.json).
+Use Python 3.12.
 
 ### CPU
 
