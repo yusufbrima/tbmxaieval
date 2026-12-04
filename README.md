@@ -2,13 +2,43 @@
 
 Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and ConvNeXt-T. The project provides a CSV batch runner, an HTTP API, and a Python API for local research evaluation.
 
+## Quick start
+
+If you need a copy of the repository, clone it and enter the project directory.
+
+```bash
+git clone https://github.com/yusufbrima/tbmxaieval.git
+cd tbmxaieval
+```
+
+Set up CPU inference on Linux from the project directory. [uv](https://docs.astral.sh/uv/getting-started/installation/) installs Python 3.12 and creates an isolated environment.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v uv >/dev/null 2>&1; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+
+uv python install 3.12 --no-bin
+uv venv --python 3.12 --managed-python
+uv pip install --python .venv/bin/python --torch-backend cpu -r requirements.txt
+source .venv/bin/activate
+```
+
+For macOS, CUDA, or offline setup, see the [installation guide](docs/installation.md).
+
 ## Model weights
 
-Contact the repository maintainer to request the model weights and checksum. Follow the [checkpoint setup instructions](docs/installation.md#model-weights) to verify and extract the files.
+Contact the repository maintainer to request the weights archive and its checksum. Place `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256` in the project directory, then run:
 
-## Installation
+```bash
+sha256sum -c tbmxaieval-weights-v1.0.0.tar.sha256 && \
+  tar -xf tbmxaieval-weights-v1.0.0.tar \
+    models/rad-dino.safetensors models/convnext-t.safetensors
+python smoke_test.py
+```
 
-Use Python 3.12 and follow the [installation guide](docs/installation.md) for your platform.
+The smoke test checks that both models load and score input images.
 
 ## Usage
 
