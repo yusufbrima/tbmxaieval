@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "class_order": [
+    "non_tb",
+    "tb"
+  ],
+  "threshold_rule": "Highest validation score reaching 90% sensitivity on Shenzhen",
+  "models": {
+    "rad-dino": {
+      "filename": "rad-dino.safetensors",
+      "architecture": "rad_dino",
+      "development_cohort": "Shenzhen",
+      "training_seed": 1,
+      "pretraining": "Microsoft RAD-DINO (self-supervised chest radiographs)",
+      "split_fingerprint": "093aa39df418b4bb739b5669746a4abb7fdd33ac3431ebd2549b16cab56d7671",
+      "source_checkpoint_sha256": "fff4e0ba22656195b9101a3a16eb83663828ca1795071e45c2b9c48fba2bd40d",
+      "threshold": 0.7859664559364319,
+      "image_size": 512,
+      "image_mean": 0.5,
+      "image_std": 0.25,
+      "cache_short_side": 512,
+      "parameter_count": 86582018,
+      "backbone_config": {
+        "transformers_version": "5.23.0",
+        "architectures": [
+          "Dinov2Model"
+        ],
+        "output_hidden_states": false,
+        "return_dict": true,
+        "dtype": "float32",
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "hidden_size": 768,
+        "num_hidden_layers": 12,
+        "num_attention_heads": 12,
+        "mlp_ratio": 4,
+        "hidden_act": "gelu",
+        "hidden_dropout_prob": 0.0,
+        "attention_probs_dropout_prob": 0.0,
+        "initializer_range": 0.02,
+        "layer_norm_eps": 1e-06,
+        "image_size": 518,
+        "patch_size": 14,
+        "num_channels": 3,
+        "qkv_bias": true,
+        "layerscale_value": 1.0,
+        "drop_path_rate": 0.0,
+        "use_swiglu_ffn": false,
+        "apply_layernorm": true,
+        "reshape_hidden_states": true,
+        "use_mask_token": true,
+        "stage_names": [
+          "stem",
+          "stage1",
+          "stage2",
+          "stage3",
+          "stage4",
+          "stage5",
+          "stage6",
+          "stage7",
+          "stage8",
+          "stage9",
+          "stage10",
+          "stage11",
+          "stage12"
+        ],
+        "_name_or_path": "microsoft/rad-dino",
+        "model_type": "dinov2",
+        "output_attentions": false,
+        "out_features": [
+          "stage12"
+        ],
+        "out_indices": [
+          12
+        ]
+      },
+      "encoder_mean": [
+        0.5307000279426575,
+        0.5307000279426575,
+        0.5307000279426575
+      ],
+      "encoder_std": [
+        0.2583000063896179,
+        0.2583000063896179,
+        0.2583000063896179
+      ],
+      "encoder_size": 518,
+      "encoder_learning_rate": 1e-05,
+      "sha256": "01157b99772850f042522f2130bd617f9c5f2cb7ed93401746502839473af51f"
+    },
+    "convnext-t": {
+      "filename": "convnext-t.safetensors",
+      "architecture": "convnext_tiny",
+      "development_cohort": "Shenzhen",
+      "training_seed": 1,
+      "pretraining": "Supervised multi-label MIMIC-CXR pretraining",
+      "split_fingerprint": "093aa39df418b4bb739b5669746a4abb7fdd33ac3431ebd2549b16cab56d7671",
+      "source_checkpoint_sha256": "c628f16a46e38ec42cf4821e5506429a7fa8e5c52f79949e3b4ebe0812f00ecc",
+      "threshold": 0.2747403681278229,
+      "image_size": 320,
+      "image_mean": 0.5,
+      "image_std": 0.25,
+      "cache_short_side": 512,
+      "parameter_count": 27818594,
+      "sha256": "96d1523e942ffea63e8ad74f1325d2486b5e183446a578d40e7d561417f1298d"
+    }
+  }
+}

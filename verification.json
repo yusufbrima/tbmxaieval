@@ -1,0 +1,18 @@
+{
+  "device": "cpu",
+  "n_public_images": 4,
+  "models": {
+    "convnext-t": {
+      "max_logit_delta_vs_original_cpu_fp32": 0.0,
+      "max_score_delta_vs_original_cpu_fp32": 5.960464477539063e-08,
+      "max_score_delta_vs_archived": 0.01796746253967285,
+      "fixed_threshold_flags_match_archived": true
+    },
+    "rad-dino": {
+      "max_logit_delta_vs_original_cpu_fp32": 0.0,
+      "max_score_delta_vs_original_cpu_fp32": 5.960464477539063e-08,
+      "max_score_delta_vs_archived": 0.003880798816680908,
+      "fixed_threshold_flags_match_archived": true
+    }
+  }
+}
