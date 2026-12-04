@@ -6,7 +6,7 @@ Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and Con
 
 Contact the repository maintainer to request the model weights and checksum. After you receive `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256`, place both files in the project directory.
 
-Verify the archive and extract the two checkpoints:
+Verify the archive and extract the two checkpoints. On macOS, use `shasum -a 256 -c tbmxaieval-weights-v1.0.0.tar.sha256` for the verification step.
 
 ```bash
 sha256sum -c tbmxaieval-weights-v1.0.0.tar.sha256
@@ -20,7 +20,7 @@ The loader verifies both checkpoints against [the model manifest](models/manifes
 
 Use Python 3.12.
 
-### CPU
+### Linux CPU
 
 ```bash
 python3.12 -m venv .venv
@@ -28,6 +28,21 @@ source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 torchvision==0.29.1
 python -m pip install -r requirements.txt
 ```
+
+### macOS (Apple Silicon)
+
+Use macOS 14 or newer and native ARM64 Python 3.12. In the first command below, look for `arm64` and macOS version 14 or later. If Python reports `x86_64` on an Apple Silicon Mac, open a native terminal and use an ARM64 Python installation to create the new environment. The [pinned PyTorch wheel](https://pypi.org/project/torch/2.14.1/#files) is available for macOS ARM64. For an Intel Mac, run the pinned environment on a Linux host.
+
+```bash
+python3.12 -c 'import platform; print(platform.machine(), platform.mac_ver()[0])'
+python3.12 -m venv .venv-macos
+source .venv-macos/bin/activate
+python -m pip install --upgrade pip
+python -m pip install --index-url https://pypi.org/simple -r requirements.txt
+python smoke_test.py
+```
+
+These commands run inference on the Mac's CPU.
 
 ### NVIDIA GPU (CUDA 12.6)
 
