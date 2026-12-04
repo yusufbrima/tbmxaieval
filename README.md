@@ -67,12 +67,17 @@ Continue to [Model weights](#model-weights).
 
 ## Model weights
 
-Contact the repository maintainer to request the weights archive and its checksum. Place `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256` in the project directory, then run:
+Contact the repository maintainer to request the weights archive and its checksum. Place `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256` in the project directory. Verify the archive and extract both checkpoints. If your Linux system lacks `shasum`, use `sha256sum -c` in place of `shasum -a 256 -c`.
 
 ```bash
-sha256sum -c tbmxaieval-weights-v1.0.0.tar.sha256 && \
+shasum -a 256 -c tbmxaieval-weights-v1.0.0.tar.sha256 && \
   tar -xf tbmxaieval-weights-v1.0.0.tar \
     models/rad-dino.safetensors models/convnext-t.safetensors
+```
+
+Run the smoke test in your activated environment.
+
+```bash
 python smoke_test.py
 ```
 
