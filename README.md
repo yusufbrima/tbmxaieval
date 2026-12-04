@@ -1,35 +1,31 @@
-# Stop TB Partnership CXR evaluation
+# TB CXR Evaluation
 
-Two frozen chest X-ray models for independent evaluation on the Stop TB Partnership secure server. The bundle runs locally using the included weights and provides a Python API, a loopback HTTP API, and a CSV batch runner.
+Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and ConvNeXt-T. The project provides a CSV batch runner, an HTTP API, and a Python API for local research evaluation.
 
-| Model ID | Checkpoint | TB flag threshold |
-| --- | --- | --- |
-| `rad-dino` | Microsoft RAD-DINO ViT-B/14, fine-tuned on Shenzhen at encoder learning rate 10⁻⁵, journal run 1 | 0.7859664559364319 |
-| `convnext-t` | ConvNeXt-T with supervised MIMIC-CXR pretraining, fine-tuned on Shenzhen, journal run 1 | 0.2747403681278229 |
+## Installation
 
-Both runs used the same fixed patient-level development split. The bundle uses the first frozen seed for each model as the MVP checkpoint. Each threshold is the highest validation score reaching 90% sensitivity on Shenzhen. These thresholds allow a fixed-threshold transfer evaluation. The continuous score also supports ROC and local-threshold analyses. See [the manifest](models/manifest.json) for file checksums and run provenance.
+Use Python 3.12. Obtain both checkpoints from the evaluation bundle and place them in `models/` as `rad-dino.safetensors` and `convnext-t.safetensors`. The loader verifies both files against [the model manifest](models/manifest.json).
 
-## Install
-
-Use Python 3.12. The commands below set up the CPU runtime. For an offline server, prepare a wheelhouse on a connected machine with the same OS, architecture, and Python version, then install from it with `python -m pip install --no-index --find-links /path/to/wheelhouse -r requirements.txt`.
+For a CPU installation:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 torchvision==0.29.1
 python -m pip install -r requirements.txt
-python smoke_test.py
 ```
 
-The runtime uses local files only. It checks each weight file's SHA-256 digest at startup. It runs in float32 and uses four CPU threads by default. A compatible CUDA PyTorch installation can be selected with `python app.py --device cuda:0 serve`.
+For offline installation, provide a wheelhouse built for the target system and run `python -m pip install --no-index --find-links /path/to/wheelhouse -r requirements.txt`.
 
-## Score radiographs
+## Usage
 
-Supply one frontal chest X-ray per input. The accepted formats are PNG, JPEG, TIFF, and single-frame monochrome DICOM. DICOM files with compressed pixels require a local decoder that supports their transfer syntax. The limits are 64 MiB per file and 25 million pixels. The loader applies the model-specific preprocessing used in the original inference pipeline. Use the original images when available.
+Input is one frontal chest radiograph per file. Supported formats are PNG, JPEG, TIFF, and single-frame monochrome DICOM. Compressed DICOM requires a decoder for the file's transfer syntax. Images are limited to 64 MiB and 25 million pixels.
 
-### CSV batch runner
+Commands use CPU by default. With a compatible CUDA installation, select a GPU by passing `--device cuda:0` before the subcommand.
 
-Create a CSV whose paths resolve relative to the manifest. Absolute paths also work.
+### Batch inference
+
+Create an input CSV with an image identifier and a path. Paths can be absolute or relative to the CSV.
 
 ```csv
 image_id,path
@@ -38,39 +34,67 @@ case-002,cxr/002.png
 ```
 
 ```bash
-python app.py batch --manifest evaluation.csv --output predictions.csv
+python app.py batch --manifest images.csv --output predictions.csv
 ```
 
-The output has one row per image and model, in input order. Use `--model rad-dino` or `--model convnext-t` to score just one model. An unreadable input produces an error row and the command exits with status 1 after processing the manifest. Use a new output filename for each run. Input paths stay out of the results CSV.
+The output contains one row per image and model. Use `--model rad-dino` or `--model convnext-t` to run a single model. Use a new output filename for each run. Input errors produce error rows, and the command exits with status 1 after finishing the batch.
 
 ### HTTP API
 
 ```bash
 python app.py serve
-curl -fsS http://127.0.0.1:8080/healthz
-curl -fsS http://127.0.0.1:8080/v1/models
-curl -fsS -H 'Content-Type: application/dicom' --data-binary @cxr/001.dcm \
+```
+
+The server listens on `127.0.0.1:8080` by default.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/healthz` | Check readiness. |
+| GET | `/v1/models` | List models and thresholds. |
+| POST | `/v1/predict` | Score one image supplied as raw bytes. |
+
+```bash
+curl -fsS -H 'Content-Type: application/dicom' \
+  --data-binary @cxr/001.dcm \
   'http://127.0.0.1:8080/v1/predict?model=all'
 ```
 
-`POST /v1/predict` takes the raw bytes of one file in a request with a `Content-Length` header. The optional `model` parameter takes `all`, `rad-dino`, or `convnext-t`. A successful response contains a `predictions` array with the same score fields as the CSV. Use `application/octet-stream` for standard files with an identifiable format, or `application/dicom` for DICOM. The listener binds to loopback by default and processes images serially. The service keeps images in memory while scoring and suppresses request logs.
+The optional `model` parameter accepts `all`, `rad-dino`, or `convnext-t`. The response contains a `predictions` array with one result per selected model.
 
 ### Python API
 
 ```python
 from pathlib import Path
+
 from inference import Evaluator, file_image
 
 evaluator = Evaluator()
 predictions = evaluator.predict(file_image(Path("cxr/001.dcm")), model="all")
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `tb_score` | Uncalibrated TB-class softmax score from 0 to 1. Higher values rank as more suggestive of TB. |
-| `cad_score_0_100` | `100 × tb_score`, for evaluation pipelines that use a 0–100 CAD scale. |
-| `threshold` | Frozen Shenzhen validation threshold on the 0–1 scale. |
-| `flagged_tb` | Whether the TB score reaches the frozen threshold. |
-| `model_id`, `version` | Scoring model and bundle version. |
+## Models and outputs
 
-This bundle is for research evaluation of chest X-ray triage scores. Its scores and flags are model outputs for comparison against the evaluation reference standard. It contains weights and code for secure evaluation. The project team should confirm the permitted handoff of the MIMIC-CXR–pretrained ConvNeXt-T checkpoint with its data governance contacts before transfer. Upstream RAD-DINO is distributed under the [MIT license](LICENSE-RAD-DINO).
+| Model ID | Pretraining | Fine-tuning | TB threshold |
+| --- | --- | --- | --- |
+| `rad-dino` | Microsoft RAD-DINO ViT-B/14 | Shenzhen, encoder learning rate 10⁻⁵ | 0.7859664559364319 |
+| `convnext-t` | Supervised MIMIC-CXR pretraining | Shenzhen | 0.2747403681278229 |
+
+Both checkpoints use training seed 1 and the same patient-level split. Each frozen threshold is the highest score reaching 90% sensitivity on the Shenzhen validation set. See [the model manifest](models/manifest.json) for provenance and checksums.
+
+| Field | Description |
+| --- | --- |
+| `model_id`, `version` | Model and bundle version identifiers. |
+| `tb_score` | Uncalibrated TB-class softmax score on a 0–1 scale. |
+| `cad_score_0_100` | TB score rescaled to 0–100. |
+| `threshold` | Frozen model threshold on the 0–1 scale. |
+| `flagged_tb` | Whether the TB score reaches the threshold. |
+
+## Testing
+
+Run `python smoke_test.py` to check model loading, image decoding, and batch inference. Add `--http` to exercise the loopback API.
+
+## License
+
+See [LICENSE](LICENSE) for the code and [LICENSE-RAD-DINO](LICENSE-RAD-DINO) for the upstream RAD-DINO license.
+
+For distribution of the MIMIC-CXR–pretrained ConvNeXt-T checkpoint, check the applicable data-use terms.
