@@ -4,7 +4,7 @@ Run tuberculosis (TB) scoring on frontal chest radiographs with RAD-DINO and Con
 
 ## Model weights
 
-Download `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256` from the [private model weights release](https://github.com/yusufbrima/tbmxaieval-weights/releases/tag/v1.0.0) into the project directory. The release requires read access to `yusufbrima/tbmxaieval-weights`.
+Contact the repository maintainer to request the model weights and checksum. After you receive `tbmxaieval-weights-v1.0.0.tar` and `tbmxaieval-weights-v1.0.0.tar.sha256`, place both files in the project directory.
 
 Verify the archive and extract the two checkpoints:
 
